@@ -1,3 +1,9 @@
+## 2.2.0
+
+- Added an independent vertical scroll area to Settings > Default Rule Template. Large default-rule lists can be browsed and edited without expanding the whole dialog.
+- Kept the Add Default Blacklist/Whitelist and Reverse Whitelist actions outside the scrolling area so they remain accessible regardless of the number of rules.
+- Reused the screen-aware rule-list viewport sizing used by the per-app rule editor.
+
 # Changelog
 
 ## 2.1.0

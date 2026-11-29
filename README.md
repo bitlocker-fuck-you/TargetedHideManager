@@ -1,8 +1,14 @@
-# TargetedHide Manager 2.1.0
+# TargetedHide Manager 2.2.0
 
 TargetedHide Manager 是一个独立的 Android 图形化配置工具，用于管理 [VisionR1/TargetedHide](https://github.com/VisionR1/TargetedHide) 的目标应用和文件隐藏规则。
 
 **它不是新的 Zygisk 模块，不会修改 TargetedHide 的 native hook、Zygisk、SukiSU 或内核。** Manager 负责保存规则、合并规则、冲突检查、预览、备份和生成配置；TargetedHide 负责在目标应用进程中执行最终配置。
+
+## 2.2.0 本次升级
+
+- **默认规则列表独立滚动**：设置 > 默认规则模板中的规则清单现在拥有独立的上下滚动区域。规则很多时，可以在列表内滚动查看和移除规则。
+- **操作入口保持可见**：添加默认黑名单/白名单和反向白名单按钮固定在滚动列表下方，不会随规则数量增加而被挤出屏幕。
+- **统一滚动体验**：默认规则编辑器沿用应用规则列表的可视区域尺寸策略，适配不同屏幕高度。
 
 ## 2.1.0 本次升级
 

@@ -1,4 +1,4 @@
-# TargetedHide Manager 2.1 architecture
+# TargetedHide Manager 2.2 architecture
 
 ## Responsibilities
 
@@ -52,3 +52,8 @@ Manual full backups include module `.txt` files and Manager state; restoring one
 ## Limits
 
 The visual file picker currently browses `/storage/emulated/0`. Existing imported absolute paths outside that tree are preserved, but the visual picker does not create new ones. Actual runtime behavior still depends on the installed TargetedHide release and must be tested on-device.
+
+
+## Default-rule editor layout (2.2)
+
+The Settings > Default Rule Template editor places the rule rows inside their own vertically scrollable viewport. The add-default-rule and reverse-whitelist actions remain outside that viewport, so a long template does not push the rule-entry actions out of reach. The viewport height uses the same screen-aware sizing helper as the per-app rule editor.

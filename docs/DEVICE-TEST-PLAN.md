@@ -1,4 +1,4 @@
-# TargetedHide Manager 2.1 device test plan
+# TargetedHide Manager 2.2 device test plan
 
 Run these checks on a test app first. Do not start by targeting a critical system app.
 
@@ -96,3 +96,13 @@ Test visibility from the target app, then create `004` and confirm it is hidden 
 - With Auto Backup off, perform a successful restore and confirm no additional persistent safety snapshot is created.
 - Confirm manual restore remains available and that the failure rollback path still retains the previous bytes in memory.
 - Turn Auto Backup on again and confirm automatic snapshots resume.
+
+
+## 11. Default-rule list scrolling (2.2)
+
+- Open Settings > Default Rule Template and add enough default rules to exceed the visible list area.
+- Confirm the default-rule list scrolls vertically inside its own viewport.
+- Confirm the Add Default Blacklist/Whitelist and Reverse Whitelist buttons remain visible below the scrolling list.
+- Scroll to older and newer entries; confirm every rule remains present and can be removed.
+- Add rules after scrolling and confirm the count and preview include the complete list.
+- Repeat on a smaller-height phone display and confirm the dialog actions and fixed rule-entry buttons remain accessible.

@@ -55,7 +55,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
- * TargetedHide Manager 2.1
+ * TargetedHide Manager 2.2
  *
  * Manager owns the rule database and renders one final per-app configuration file.
  * TargetedHide remains the execution layer; this app does not patch its native hooks.
@@ -815,7 +815,18 @@ public class MainActivity extends Activity {
         TextView note = text("默认规则由 Manager 保存为模板。它不会被写入 TargetedHide 的 path.txt。保存模板后，新应用会自动套用；已有应用需要单独执行同步。", 11, MUTED, false);
         box.addView(note);
         TextView count = text("", 12, TEXT, true); count.setPadding(0, dp(8), 0, dp(5)); box.addView(count);
-        LinearLayout rows = new LinearLayout(this); rows.setOrientation(LinearLayout.VERTICAL); box.addView(rows);
+        LinearLayout rows = new LinearLayout(this);
+        rows.setOrientation(LinearLayout.VERTICAL);
+        ScrollView defaultRulesScroll = new ScrollView(this);
+        defaultRulesScroll.setFillViewport(false);
+        defaultRulesScroll.setVerticalScrollBarEnabled(true);
+        defaultRulesScroll.setScrollbarFadingEnabled(false);
+        defaultRulesScroll.setScrollBarStyle(View.SCROLLBARS_INSIDE_INSET);
+        LinearLayout.LayoutParams defaultScrollParams = new LinearLayout.LayoutParams(-1, ruleListViewportHeight());
+        defaultScrollParams.topMargin = dp(6);
+        box.addView(defaultRulesScroll, defaultScrollParams);
+        defaultRulesScroll.addView(rows, new ScrollView.LayoutParams(-1, -2));
+
         Button add = button("＋ 添加默认黑名单 / 白名单", true); LinearLayout.LayoutParams ap = matchWrap(); ap.topMargin = dp(7); box.addView(add, ap);
         Button reverse = button("＋ 反向白名单：批量保留目录", false); LinearLayout.LayoutParams rp = matchWrap(); rp.topMargin = dp(7); box.addView(reverse, rp);
         Runnable render = () -> {
