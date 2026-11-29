@@ -1,15 +1,30 @@
-Windows quick build
-===================
-1. Install Android Studio and JDK 17.
-2. In Android Studio SDK Manager, install Android SDK Platform 35 and Build Tools 35.0.0.
-3. Install Gradle 8.9 and add its bin folder to PATH.
-4. Open PowerShell in this project folder and run:
+TargetedHide Manager 2.0.0 - Windows build
+==========================================
 
-   gradle wrapper --gradle-version 8.9
-   gradle :app:assembleDebug
+Requirements
+------------
+1. Android Studio and JDK 17.
+2. Android SDK Platform 35 and Build Tools 35.0.0.
+3. Gradle 8.9 (the build.ps1 script can download it).
 
-5. APK:
-   app\build\outputs\apk\debug\app-debug.apk
+Build with PowerShell
+---------------------
+Open PowerShell in this project folder and run:
 
-Alternatively push the project to a GitHub repository and run the included
-GitHub Actions workflow (Actions > Build Debug APK > Run workflow).
+  Set-ExecutionPolicy -Scope Process Bypass
+  .\build.ps1
+
+The script checks Android SDK Platform 35, downloads Gradle 8.9 if needed,
+and runs :app:assembleDebug.
+
+APK output
+----------
+  app\build\outputs\apk\debug\app-debug.apk
+
+GitHub Actions
+--------------
+Push to main/master or manually run the "Build Debug APK" workflow.
+Download the successful run's artifact named:
+  targetedhide-manager-debug-apk
+
+This source archive does not include a prebuilt APK.
