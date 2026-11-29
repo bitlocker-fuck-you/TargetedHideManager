@@ -1,4 +1,4 @@
-# TargetedHide Manager 2.0 device test plan
+# TargetedHide Manager 2.1 device test plan
 
 Run these checks on a test app first. Do not start by targeting a critical system app.
 
@@ -69,10 +69,30 @@ Test visibility from the target app, then create `004` and confirm it is hidden 
 - Create a manual backup and confirm it appears in the configured backup folder.
 - Change a test app's rules.
 - Restore the previous backup and confirm `target.txt`, app rule files and Manager default template return to the saved state.
-- Confirm the restore operation first creates a backup of the current state.
+- With Auto Backup enabled, confirm restore first creates a persistent snapshot of the current state. With Auto Backup disabled, confirm it does not add a history file but still keeps in-memory rollback data.
 
 ## 8. Functional compatibility
 
 - Force-stop and relaunch the target app after each applied config change.
 - Test file manager listing separately from direct file open/read because root-based directory listing may run outside the target app process.
 - Verify WeChat can still read/download its required directories before applying broad rules to the real WeChat app.
+
+
+## 9. Rule-list scrolling (2.1)
+
+- Add enough black/white rules to exceed the visible rule-list area.
+- Confirm the rule list scrolls vertically and the scrollbar is visible.
+- Confirm the add black/white rule button and reverse-whitelist button remain visible without scrolling the surrounding dialog.
+- Add, remove and review rules after scrolling; confirm counts and preview use the complete rule set.
+- Repeat on a smaller-height phone display and confirm the fixed action buttons are not obscured.
+
+## 10. Auto Backup switch (2.1)
+
+- Confirm Auto Backup is enabled by default after upgrading from 2.0.
+- With Auto Backup enabled, edit a test app's rules and confirm a transaction snapshot is added to the backup folder.
+- Turn Auto Backup off, edit rules and confirm no new automatic snapshot file is created.
+- Confirm the setting remains off after closing and reopening Manager or rebooting the phone.
+- Confirm manual full backup still creates a backup while Auto Backup is off.
+- With Auto Backup off, perform a successful restore and confirm no additional persistent safety snapshot is created.
+- Confirm manual restore remains available and that the failure rollback path still retains the previous bytes in memory.
+- Turn Auto Backup on again and confirm automatic snapshots resume.

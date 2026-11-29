@@ -1,4 +1,4 @@
-# TargetedHide Manager 2.0 architecture
+# TargetedHide Manager 2.1 architecture
 
 ## Responsibilities
 
@@ -41,11 +41,13 @@ Before a configuration transaction:
 
 - capture prior bytes of all module files about to be changed;
 - capture the current Manager state file;
-- save the snapshot to the configured backup folder.
+- when Auto Backup is enabled, persist a transaction snapshot in the configured backup folder.
 
-Then write the module files, read them back and compare the bytes, and persist the Manager state. If any step fails, attempt to restore every captured file and the previous Manager state.
+Then write the module files, read them back and compare the bytes, and persist the Manager state. If any step fails, attempt to restore every captured file and the previous Manager state. The in-memory rollback data is retained regardless of the Auto Backup setting.
 
-Manual full backups include module `.txt` files and Manager state; restoring one also removes `.txt` files created after that full snapshot. Restores validate that module file paths are direct children of TargetedHide's config directory. Automatic transaction snapshots contain only files modified by that transaction.
+Auto Backup defaults to enabled for compatibility with 2.0. When disabled, ordinary configuration commits and restores do not add persistent history snapshots; manual full backups remain available. Disabling Auto Backup removes the extra protection of a persistent pre-operation snapshot if the app or device is terminated mid-operation, but it does not disable the in-process failure rollback path.
+
+Manual full backups include module `.txt` files and Manager state; restoring one also removes `.txt` files created after that full snapshot. Restores validate that module file paths are direct children of TargetedHide's config directory. Automatic transaction snapshots contain only files modified by that transaction and are created only when Auto Backup is enabled.
 
 ## Limits
 

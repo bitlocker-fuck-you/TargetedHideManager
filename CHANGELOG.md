@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.1.0
+
+- Added an independent, vertically scrollable viewport to the per-app rule list. The add-rule and reverse-whitelist actions remain visible below the list, regardless of the number of rules.
+- Added a persistent Auto Backup switch in Settings. It defaults to enabled to preserve the 2.0 behavior; users can turn it off to stop automatic history snapshots on configuration commits and backup restores.
+- Manual full backups remain available when Auto Backup is disabled.
+- In-memory rollback snapshots remain enabled for failed writes and failed restores, even when persistent automatic backups are disabled.
+- Updated restore confirmation and safety descriptions to reflect the selected Auto Backup setting.
+
 ## 2.0.0
 
 - Replaced mutually exclusive blacklist/whitelist modes with a combined per-app rule list.

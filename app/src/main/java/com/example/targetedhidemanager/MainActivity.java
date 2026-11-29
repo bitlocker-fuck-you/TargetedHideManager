@@ -26,6 +26,7 @@ import android.widget.PopupMenu;
 import android.widget.RadioButton;
 import android.widget.RadioGroup;
 import android.widget.ScrollView;
+import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -54,7 +55,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
- * TargetedHide Manager 2.0
+ * TargetedHide Manager 2.1
  *
  * Manager owns the rule database and renders one final per-app configuration file.
  * TargetedHide remains the execution layer; this app does not patch its native hooks.
@@ -506,9 +507,15 @@ public class MainActivity extends Activity {
 
         LinearLayout rows = new LinearLayout(this);
         rows.setOrientation(LinearLayout.VERTICAL);
-        LinearLayout.LayoutParams rowsParams = matchWrap();
-        rowsParams.topMargin = dp(8);
-        form.addView(rows, rowsParams);
+        ScrollView rulesScroll = new ScrollView(this);
+        rulesScroll.setFillViewport(false);
+        rulesScroll.setVerticalScrollBarEnabled(true);
+        rulesScroll.setScrollbarFadingEnabled(false);
+        rulesScroll.setScrollBarStyle(View.SCROLLBARS_INSIDE_INSET);
+        LinearLayout.LayoutParams scrollParams = new LinearLayout.LayoutParams(-1, ruleListViewportHeight());
+        scrollParams.topMargin = dp(8);
+        form.addView(rulesScroll, scrollParams);
+        rulesScroll.addView(rows, new ScrollView.LayoutParams(-1, -2));
 
         Button addRule = button("＋ 添加黑名单 / 白名单规则", true);
         LinearLayout.LayoutParams addParams = matchWrap(); addParams.topMargin = dp(8);
@@ -727,6 +734,35 @@ public class MainActivity extends Activity {
         syncDefaults.setOnClickListener(v -> previewDefaultSync());
 
         body.addView(sectionTitle("备份与恢复"));
+        LinearLayout autoBackupRow = new LinearLayout(this);
+        autoBackupRow.setGravity(Gravity.CENTER_VERTICAL);
+        autoBackupRow.setPadding(dp(12), dp(10), dp(8), dp(10));
+        autoBackupRow.setBackground(roundRect(Color.WHITE, 10, Color.rgb(225, 230, 238)));
+        LinearLayout autoBackupLabels = new LinearLayout(this);
+        autoBackupLabels.setOrientation(LinearLayout.VERTICAL);
+        autoBackupLabels.addView(text("自动备份", 14, TEXT, true));
+        TextView autoBackupHint = text("关闭后不再自动生成历史快照；手动备份仍可用", 11, MUTED, false);
+        autoBackupHint.setPadding(0, dp(3), 0, 0);
+        autoBackupLabels.addView(autoBackupHint);
+        TextView autoBackupState = text(configStore.isAutoBackupEnabled() ? "当前：已开启" : "当前：已关闭", 10,
+                configStore.isAutoBackupEnabled() ? GREEN : MUTED, true);
+        autoBackupState.setPadding(0, dp(3), 0, 0);
+        autoBackupLabels.addView(autoBackupState);
+        autoBackupRow.addView(autoBackupLabels, new LinearLayout.LayoutParams(0, -2, 1));
+        Switch autoBackupSwitch = new Switch(this);
+        autoBackupSwitch.setShowText(false);
+        autoBackupSwitch.setChecked(configStore.isAutoBackupEnabled());
+        autoBackupSwitch.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            configStore.setAutoBackupEnabled(isChecked);
+            autoBackupState.setText(isChecked ? "当前：已开启" : "当前：已关闭");
+            autoBackupState.setTextColor(isChecked ? GREEN : MUTED);
+            toast(isChecked ? "自动备份已开启。" : "自动备份已关闭；手动备份和失败回滚仍可使用。疑难情况下建议先手动备份。");
+        });
+        autoBackupRow.addView(autoBackupSwitch, new LinearLayout.LayoutParams(-2, -2));
+        LinearLayout.LayoutParams autoBackupParams = matchWrap();
+        autoBackupParams.topMargin = dp(8);
+        body.addView(autoBackupRow, autoBackupParams);
+
         TextView backupPath = text("备份目录：" + configStore.getBackupDirectory(), 11, MUTED, false);
         backupPath.setPadding(0, dp(4), 0, dp(8)); body.addView(backupPath);
         Button chooseBackup = button("设置备份文件路径", false);
@@ -746,7 +782,7 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams restoreP = matchWrap(); restoreP.topMargin = dp(7); body.addView(restore, restoreP);
         restore.setOnClickListener(v -> showBackupHistory());
 
-        TextView safety = text("安全说明：每次正式写入前会创建快照；写入后会回读验证。若写入或验证失败，Manager 会尝试恢复写入前内容。恢复备份同样会先备份当前状态。", 11, MUTED, false);
+        TextView safety = text("安全说明：开启自动备份时，正式写入和恢复前会创建历史快照。关闭后不再自动生成历史备份文件，但 Manager 仍会在内存中保留本次操作的旧配置；若写入或验证失败，会尝试自动回滚。注意：若操作中途软件或设备被强制终止，关闭自动备份时没有持久化的事前快照。手动备份始终可用。", 11, MUTED, false);
         safety.setPadding(dp(2), dp(18), dp(2), 0); body.addView(safety);
         page.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
         setContentView(page);
@@ -950,8 +986,11 @@ public class MainActivity extends Activity {
     }
 
     private void confirmRestoreBackup(String name) {
+        String safetyMessage = configStore.isAutoBackupEnabled()
+                ? "恢复前会自动备份当前状态。"
+                : "已关闭自动备份；恢复过程中仍会在内存中保留当前状态，发生失败时尝试回滚，但不会新增历史备份文件。若恢复途中软件或设备被强制终止，则没有持久化的事前快照。";
         new AlertDialog.Builder(this).setTitle("恢复备份？")
-                .setMessage("将使用「" + name + "」恢复 target.txt、应用规则文件和 Manager 内部默认规则。恢复前也会自动备份当前状态。")
+                .setMessage("将使用「" + name + "」恢复 target.txt、应用规则文件和 Manager 内部默认规则。" + safetyMessage)
                 .setNegativeButton("取消", null)
                 .setPositiveButton("恢复", (d, w) -> {
                     setBusy(true);
@@ -1092,7 +1131,7 @@ public class MainActivity extends Activity {
     }
 
     private String configPreview(List<RuleEntry> rules) {
-        StringBuilder out = new StringBuilder("# Generated by TargetedHide Manager 2.0\n");
+        StringBuilder out = new StringBuilder("# Generated by TargetedHide Manager 2.1.0\n");
         for (RuleEntry r : normalizeRules(rules)) out.append(r.isWhite() ? "!" : "").append(r.value).append('\n');
         return out.toString();
     }
@@ -1258,6 +1297,14 @@ public class MainActivity extends Activity {
 
     private void toast(String message) { Toast.makeText(this, message, Toast.LENGTH_LONG).show(); }
     private int dp(float value) { return (int) (value * getResources().getDisplayMetrics().density + 0.5f); }
+
+    private int ruleListViewportHeight() {
+        float density = getResources().getDisplayMetrics().density;
+        int screenHeightDp = (int) (getResources().getDisplayMetrics().heightPixels / density);
+        int availableDp = screenHeightDp - 380;
+        int listHeightDp = Math.max(130, Math.min(360, availableDp));
+        return dp(listHeightDp);
+    }
 
     private TextView text(String value, int size, int color, boolean bold) {
         TextView view = new TextView(this); view.setText(value); view.setTextSize(size); view.setTextColor(color);
@@ -1498,6 +1545,15 @@ public class MainActivity extends Activity {
             return preferences.getString("backup_directory", STORAGE_ROOT + "/TargetedHideManager/backups");
         }
 
+        boolean isAutoBackupEnabled() {
+            // Preserve the 2.0 behavior for existing installations; users can opt out in Settings.
+            return preferences.getBoolean("auto_backup_enabled", true);
+        }
+
+        void setAutoBackupEnabled(boolean enabled) {
+            preferences.edit().putBoolean("auto_backup_enabled", enabled).apply();
+        }
+
         void setBackupDirectory(String path) throws Exception {
             if (path == null || !path.startsWith(STORAGE_ROOT + "/") || path.contains("..")) {
                 throw new Exception("备份目录必须是内部共享存储下的具体目录。");
@@ -1581,7 +1637,7 @@ public class MainActivity extends Activity {
         }
 
         static String renderTargetList(Set<String> targets) throws Exception {
-            StringBuilder out = new StringBuilder("# Managed by TargetedHide Manager 2.0\n");
+            StringBuilder out = new StringBuilder("# Managed by TargetedHide Manager 2.1.0\n");
             List<String> sorted = new ArrayList<>(targets); Collections.sort(sorted);
             for (String pkg : sorted) {
                 if (!isSafeTargetName(pkg)) throw new Exception("target.txt 中包含不安全的应用标识，已中止写入：" + pkg);
@@ -1595,7 +1651,7 @@ public class MainActivity extends Activity {
         }
 
         String toConfig(List<RuleEntry> rules) {
-            StringBuilder out = new StringBuilder("# Generated by TargetedHide Manager 2.0. Do not edit while Manager is managing this app.\n");
+            StringBuilder out = new StringBuilder("# Generated by TargetedHide Manager 2.1.0. Do not edit while Manager is managing this app.\n");
             for (RuleEntry r : normalizeRules(rules)) out.append(r.isWhite() ? "!" : "").append(r.value).append('\n');
             return out.toString();
         }
@@ -1627,7 +1683,9 @@ public class MainActivity extends Activity {
             Map<String, byte[]> previous = new LinkedHashMap<>();
             for (String path : writes.keySet()) previous.put(path, shell.readBytesIfExists(path));
             byte[] previousState = stateFile.isFile() ? readLocalStateBytes() : null;
-            createBackup(previous, previousState);
+            // Persistent history snapshots are optional. The in-memory copies above are
+            // always retained and are still used for rollback if any write/verification fails.
+            if (isAutoBackupEnabled()) createBackup(previous, previousState);
             try {
                 for (Map.Entry<String, byte[]> entry : writes.entrySet()) {
                     shell.writeBytes(entry.getKey(), entry.getValue());
@@ -1751,7 +1809,9 @@ public class MainActivity extends Activity {
             Map<String, byte[]> previous = new LinkedHashMap<>();
             for (String path : restore.keySet()) previous.put(path, shell.readBytesIfExists(path));
             byte[] previousState = stateFile.isFile() ? readLocalStateBytes() : null;
-            createBackup(previous, previousState);
+            // When automatic backups are disabled, keep rollback data in memory without
+            // adding another file to the user's backup history.
+            if (isAutoBackupEnabled()) createBackup(previous, previousState);
             try {
                 for (Map.Entry<String, byte[]> entry : restore.entrySet()) {
                     shell.writeBytes(entry.getKey(), entry.getValue());
