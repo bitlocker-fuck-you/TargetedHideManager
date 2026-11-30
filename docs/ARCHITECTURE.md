@@ -1,4 +1,4 @@
-# TargetedHide Manager 2.3 architecture
+# TargetedHide Manager 2.4 architecture
 
 ## Responsibilities
 
@@ -12,7 +12,7 @@
 
 For each app, the model keeps:
 
-1. `appliedDefaults`: the last default-template snapshot copied to the app.
+1. `appliedDefaults`: the accumulated set of default rules copied to the app by initialization and additive sync.
 2. `customRules`: rules added specifically to the app.
 3. `suppressedDefaults`: default entries explicitly removed for that app.
 
@@ -59,11 +59,11 @@ The visual file picker currently browses `/storage/emulated/0`. Existing importe
 The Settings > Default Rule Template editor places the rule rows inside their own vertically scrollable viewport. The add-default-rule and reverse-whitelist actions remain outside that viewport, so a long template does not push the rule-entry actions out of reach. The viewport height uses the same screen-aware sizing helper as the per-app rule editor.
 
 
-## Default-rule sync modes (2.3)
+## Default-rule sync modes (2.4)
 
-The original sync remains non-destructive: it refreshes each app's `appliedDefaults` snapshot while retaining `customRules` and `suppressedDefaults`. The new force-sync mode is intentionally destructive and explicit: it replaces `appliedDefaults` with the current template, clears `customRules`, and clears `suppressedDefaults`, making each target app's effective configuration exactly match the current default template. Before commit, the UI shows an explicit warning and a per-app preview of rule changes and final config. The normal transaction layer still performs the configured persistent backup, write/read-back verification, and in-process rollback.
+Ordinary sync is additive: it appends each current-template rule missing from an app to `appliedDefaults`, and clears the suppression flag for that same rule so defaults removed at the app level are restored. Existing applied defaults, app-specific rules, and historical rules that are no longer present in the current template remain untouched. Identity is `rule type + full path`, so opposite rule types for the same path remain distinct and are assessed by conflict analysis. The force-sync mode remains intentionally destructive and explicit: it replaces `appliedDefaults` with the current template, clears `customRules`, and clears `suppressedDefaults`, making each target app's effective configuration exactly match the current default template. Before commit, the UI shows an explicit warning and a per-app preview of rule changes and final config. The normal transaction layer still performs the configured persistent backup, write/read-back verification, and in-process rollback.
 
 
-## 关于页面（2.3.0）
+## About 页面（2.4.0）
 
-设置页提供关于入口，显示应用版本、作者资料、项目寄语、已测试 Root 环境（SukiSU GKI、Magisk 30.6）及适配的 TargetedHide v3 发布页面。外部链接通过 Android ACTION_VIEW 交给系统处理。
+设置页提供更靠前的关于入口，显示应用版本、作者资料、项目仓库链接、项目寄语、已测试 Root 环境（SukiSU LKM/GKI、Magisk 30.6）及适配的 TargetedHide v3 发布页面。同步方式与备份安全说明以默认收起的圆形感叹号提示展开。外部链接通过 Android ACTION_VIEW 交给系统处理。

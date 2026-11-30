@@ -1,3 +1,12 @@
+## 2.4.0
+
+- Changed ordinary default-rule sync to an additive merge: for every managed app, append current-template rules missing from that app without deleting or overwriting existing app-specific rules or previously applied defaults.
+- Ordinary sync now re-adds current-template defaults that were previously removed from an individual app, while retaining unrelated custom rules and historical rules no longer present in the current template.
+- Rule de-duplication uses rule type plus the complete path, so a blacklist and whitelist for the same path are not incorrectly treated as duplicates; conflicts are still surfaced by the unified preview.
+- Kept Force Sync as the explicit full-replacement mode, including its warning, per-app preview, backup setting, read-back verification and rollback transaction.
+- Added compact, initially collapsed explanations for ordinary sync, force sync and the backup-safety note.
+- Moved the About entry higher in Settings; changed the About heading to “寄语”, added a one-line clickable project-repository link under the author, and combined the tested SukiSU environments as “SukiSU LKM/GKI”.
+
 ## 2.3.0
 
 - Added a Settings > About page showing the app version, author GitHub profile, project dedication, tested Root environments (SukiSU GKI and Magisk 30.6), and the supported TargetedHide v3 release link.

@@ -55,7 +55,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
- * TargetedHide Manager 2.3.0
+ * TargetedHide Manager 2.4.0
  *
  * Manager owns the rule database and renders one final per-app configuration file.
  * TargetedHide remains the execution layer; this app does not patch its native hooks.
@@ -733,18 +733,29 @@ public class MainActivity extends Activity {
         defaultDesc.setPadding(0, dp(5), 0, dp(10)); body.addView(defaultDesc);
         Button editDefaults = button("编辑默认规则", true);
         editDefaults.setOnClickListener(v -> showDefaultRuleEditor()); body.addView(editDefaults);
+
         Button syncDefaults = button("同步默认规则到已有应用", false);
         LinearLayout.LayoutParams syncP = matchWrap(); syncP.topMargin = dp(7); body.addView(syncDefaults, syncP);
         syncDefaults.setOnClickListener(v -> previewDefaultSync());
-        TextView normalSyncHint = text("普通同步会保留各应用自己的新增规则和删除记录，不会强制覆盖。", 11, MUTED, false);
-        normalSyncHint.setPadding(dp(2), dp(4), dp(2), 0); body.addView(normalSyncHint);
+        body.addView(collapsibleHint("普通同步说明",
+                "逐个检查已管理应用，只补充当前默认模板中缺少的规则。应用原有规则和专属规则都会保留；此前在单个应用中删除、但仍存在于当前默认模板的规则会重新补回。去重依据为规则类型和完整路径。若新增规则造成黑白名单冲突，会在预览中提示，不会静默覆盖。"), matchWrap());
+
         Button forceSyncDefaults = button("强制同步默认规则（覆盖应用自定义修改）", false);
         LinearLayout.LayoutParams forceSyncP = matchWrap(); forceSyncP.topMargin = dp(7); body.addView(forceSyncDefaults, forceSyncP);
         forceSyncDefaults.setOnClickListener(v -> confirmForceDefaultSync());
-        TextView forceSyncHint = text("强制模式会将目标应用的规则完全重置为当前默认模板，清除应用专属修改，并恢复曾单独删除的默认规则。执行前会逐个预览。", 11, MUTED, false);
-        forceSyncHint.setPadding(dp(2), dp(4), dp(2), 0); body.addView(forceSyncHint);
+        body.addView(collapsibleHint("强制同步说明",
+                "将目标应用的完整规则替换为当前默认规则模板，清除应用专属规则和单应用删除记录。操作前会逐个展示覆盖内容与最终配置；如果默认模板为空，目标应用的规则也可能被清空。建议先备份。"), matchWrap());
 
-        body.addView(sectionTitle("备份与恢复"));
+        // Keep About easy to discover: it now appears before the larger backup section.
+        body.addView(sectionTitle("关于"));
+        TextView aboutDesc = text("查看软件版本、作者信息、测试环境和适配的 TargetedHide 模块版本。", 12, MUTED, false);
+        aboutDesc.setPadding(0, dp(5), 0, dp(8)); body.addView(aboutDesc);
+        Button about = button("关于本软件", false);
+        about.setOnClickListener(v -> buildAbout());
+        body.addView(about, matchWrap());
+
+        body.addView(sectionTitleWithInfo("备份与恢复",
+                "安全说明：开启自动备份时，正式写入和恢复前会创建历史快照。关闭后不再自动生成历史备份文件，但 Manager 仍会在内存中保留本次操作的旧配置；若写入或验证失败，会尝试自动回滚。注意：若操作中途软件或设备被强制终止，关闭自动备份时没有持久化的事前快照。手动备份始终可用。"));
         LinearLayout autoBackupRow = new LinearLayout(this);
         autoBackupRow.setGravity(Gravity.CENTER_VERTICAL);
         autoBackupRow.setPadding(dp(12), dp(10), dp(8), dp(10));
@@ -793,16 +804,6 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams restoreP = matchWrap(); restoreP.topMargin = dp(7); body.addView(restore, restoreP);
         restore.setOnClickListener(v -> showBackupHistory());
 
-        TextView safety = text("安全说明：开启自动备份时，正式写入和恢复前会创建历史快照。关闭后不再自动生成历史备份文件，但 Manager 仍会在内存中保留本次操作的旧配置；若写入或验证失败，会尝试自动回滚。注意：若操作中途软件或设备被强制终止，关闭自动备份时没有持久化的事前快照。手动备份始终可用。", 11, MUTED, false);
-        safety.setPadding(dp(2), dp(18), dp(2), 0); body.addView(safety);
-
-        body.addView(sectionTitle("关于"));
-        TextView aboutDesc = text("查看软件版本、作者信息、测试环境和适配的 TargetedHide 模块版本。", 12, MUTED, false);
-        aboutDesc.setPadding(0, dp(5), 0, dp(8)); body.addView(aboutDesc);
-        Button about = button("关于本软件", false);
-        about.setOnClickListener(v -> buildAbout());
-        body.addView(about, matchWrap());
-
         page.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
         setContentView(page);
     }
@@ -840,7 +841,7 @@ public class MainActivity extends Activity {
         identity.addView(version);
         body.addView(identity, matchWrap());
 
-        body.addView(sectionTitle("写在前面"));
+        body.addView(sectionTitle("寄语"));
         LinearLayout dedication = card();
         dedication.setOrientation(LinearLayout.VERTICAL);
         dedication.setPadding(dp(16), dp(15), dp(16), dp(15));
@@ -861,6 +862,10 @@ public class MainActivity extends Activity {
         authorLink.setPadding(0, dp(3), 0, 0);
         authorLink.setOnClickListener(v -> openExternalUrl("https://github.com/bitlocker-fuck-you"));
         authorLabels.addView(authorLink);
+        TextView projectLink = text("项目地址：TargetedHideManager ↗", 12, BLUE, false);
+        projectLink.setPadding(0, dp(5), 0, 0);
+        projectLink.setOnClickListener(v -> openExternalUrl("https://github.com/bitlocker-fuck-you/TargetedHideManager"));
+        authorLabels.addView(projectLink);
         authorCard.addView(authorLabels, new LinearLayout.LayoutParams(0, -2, 1));
         Button authorOpen = button("打开 GitHub", false);
         authorOpen.setOnClickListener(v -> openExternalUrl("https://github.com/bitlocker-fuck-you"));
@@ -871,7 +876,7 @@ public class MainActivity extends Activity {
         LinearLayout testCard = card();
         testCard.setOrientation(LinearLayout.VERTICAL);
         testCard.setPadding(dp(15), dp(12), dp(15), dp(12));
-        testCard.addView(infoRow("Root 管理环境", "SukiSU（GKI）"));
+        testCard.addView(infoRow("Root 管理环境", "SukiSU LKM/GKI"));
         View testDivider = new View(this);
         testDivider.setBackgroundColor(Color.rgb(232, 236, 243));
         testCard.addView(testDivider, new LinearLayout.LayoutParams(-1, dp(1)));
@@ -917,9 +922,9 @@ public class MainActivity extends Activity {
     private String getAppVersionName() {
         try {
             String version = getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
-            return version == null || version.trim().isEmpty() ? "2.3.0" : version;
+            return version == null || version.trim().isEmpty() ? "2.4.0" : version;
         } catch (Exception ignored) {
-            return "2.3.0";
+            return "2.4.0";
         }
     }
 
@@ -936,6 +941,72 @@ public class MainActivity extends Activity {
         TextView title = text(value, 16, TEXT, true);
         LinearLayout.LayoutParams p = matchWrap(); p.topMargin = dp(20); title.setLayoutParams(p);
         return title;
+    }
+
+    /** Compact, initially collapsed explanation row used for sync help. */
+    private View collapsibleHint(String label, String message) {
+        LinearLayout container = new LinearLayout(this);
+        container.setOrientation(LinearLayout.VERTICAL);
+
+        LinearLayout trigger = new LinearLayout(this);
+        trigger.setGravity(Gravity.CENTER_VERTICAL);
+        trigger.setPadding(dp(2), dp(5), dp(2), dp(5));
+        TextView labelView = text(label, 11, MUTED, false);
+        trigger.addView(labelView, new LinearLayout.LayoutParams(0, -2, 1));
+        TextView info = makeInfoIcon();
+        trigger.addView(info, new LinearLayout.LayoutParams(dp(24), dp(24)));
+
+        TextView detail = text(message, 11, MUTED, false);
+        detail.setLineSpacing(dp(2), 1.0f);
+        detail.setPadding(dp(10), dp(8), dp(10), dp(8));
+        detail.setBackground(roundRect(Color.WHITE, 8, Color.rgb(229, 233, 240)));
+        detail.setVisibility(View.GONE);
+        trigger.setOnClickListener(v -> {
+            boolean expand = detail.getVisibility() != View.VISIBLE;
+            detail.setVisibility(expand ? View.VISIBLE : View.GONE);
+            info.setText(expand ? "−" : "!");
+        });
+        container.addView(trigger, matchWrap());
+        LinearLayout.LayoutParams detailParams = matchWrap();
+        detailParams.bottomMargin = dp(4);
+        container.addView(detail, detailParams);
+        return container;
+    }
+
+    /** Section header with a compact circular exclamation icon and collapsed safety note. */
+    private View sectionTitleWithInfo(String titleText, String message) {
+        LinearLayout container = new LinearLayout(this);
+        container.setOrientation(LinearLayout.VERTICAL);
+        container.setPadding(0, dp(20), 0, 0);
+        LinearLayout header = new LinearLayout(this);
+        header.setGravity(Gravity.CENTER_VERTICAL);
+        TextView title = text(titleText, 16, TEXT, true);
+        header.addView(title, new LinearLayout.LayoutParams(0, -2, 1));
+        TextView info = makeInfoIcon();
+        header.addView(info, new LinearLayout.LayoutParams(dp(24), dp(24)));
+
+        TextView detail = text(message, 11, MUTED, false);
+        detail.setLineSpacing(dp(2), 1.0f);
+        detail.setPadding(dp(10), dp(8), dp(10), dp(8));
+        detail.setBackground(roundRect(Color.WHITE, 8, Color.rgb(229, 233, 240)));
+        detail.setVisibility(View.GONE);
+        header.setOnClickListener(v -> {
+            boolean expand = detail.getVisibility() != View.VISIBLE;
+            detail.setVisibility(expand ? View.VISIBLE : View.GONE);
+            info.setText(expand ? "−" : "!");
+        });
+        container.addView(header, matchWrap());
+        LinearLayout.LayoutParams detailParams = matchWrap();
+        detailParams.topMargin = dp(6);
+        container.addView(detail, detailParams);
+        return container;
+    }
+
+    private TextView makeInfoIcon() {
+        TextView info = text("!", 13, BLUE, true);
+        info.setGravity(Gravity.CENTER);
+        info.setBackground(roundRect(Color.WHITE, 50, Color.rgb(190, 204, 226)));
+        return info;
     }
 
     private void showDefaultRuleEditor() {
@@ -1177,38 +1248,52 @@ public class MainActivity extends Activity {
                 Map<String, String> rootWrites = new LinkedHashMap<>();
                 StringBuilder details = new StringBuilder();
                 List<String> warnings = new ArrayList<>();
+                if (targets.isEmpty()) throw new Exception("target.txt 中没有已管理应用，无法执行默认规则同步。");
                 int changed = 0;
+                int addedDefaultTotal = 0;
+                int restoredSuppressedTotal = 0;
                 boolean blocking = false;
                 for (String pkg : targets) {
                     AppConfig app = configStore.ensureAppConfig(updated, pkg);
                     List<RuleEntry> before = app.effective();
-                    app.appliedDefaults.clear(); app.appliedDefaults.addAll(copyRules(updated.defaultRules));
+                    SyncMergeResult merge = mergeMissingDefaults(app, updated.defaultRules);
                     List<RuleEntry> after = app.effective();
                     String invalid = app.validate();
                     if (invalid != null) throw new Exception(pkg + "：" + invalid);
                     if (!rulesEqual(before, after)) changed++;
+                    addedDefaultTotal += merge.added;
+                    restoredSuppressedTotal += merge.restored;
                     rootWrites.put(ConfigStore.CONFIG_DIR + "/" + pkg + ".txt", configStore.toConfig(after));
-                    details.append("\n").append(pkg).append("：").append(countDelta(before, after)).append('\n');
-                    details.append(configStore.toConfig(after));
+                    details.append("\n==============================\n")
+                            .append(pkg).append("：原有 ").append(before.size()).append(" 条 → 最终 ")
+                            .append(after.size()).append(" 条；").append(countDelta(before, after)).append("。\n")
+                            .append("本次补充默认规则：").append(merge.added).append(" 条；恢复此前单独删除的默认规则：")
+                            .append(merge.restored).append(" 条；保留应用专属规则：").append(app.customRules.size()).append(" 条。\n")
+                            .append("最终配置：\n").append(configStore.toConfig(after));
                     PreviewAnalysis analysis = analyzeRules(after);
                     if (analysis.blocking) blocking = true;
                     for (String warning : analysis.warnings) warnings.add(pkg + "：" + warning);
                 }
                 final int changedCount = changed;
+                final int addedDefaultCount = addedDefaultTotal;
+                final int restoredDefaultCount = restoredSuppressedTotal;
                 final ManagerState finalState = updated;
                 final Map<String, String> finalWrites = rootWrites;
-                final String message = "将同步到当前 target.txt 中的 " + targets.size() + " 个应用。\n实际规则发生变化的应用：" + changedCount + " 个。\n下面逐个展示每个应用的最终配置：\n" + details;
+                final String message = "增量同步将检查当前 target.txt 中的 " + targets.size() + " 个应用，只补充当前默认模板中缺少的规则，不删除或覆盖现有应用规则。\n"
+                        + "最终规则发生变化的应用：" + changedCount + " 个。\n"
+                        + "新增默认规则：" + addedDefaultCount + " 条；恢复此前在单应用中删除的默认规则：" + restoredDefaultCount + " 条。\n"
+                        + "按规则类型和完整路径去重。下面逐个展示每个应用的变更与最终配置：\n" + details;
                 final List<String> previewWarnings = new ArrayList<>(warnings);
                 final boolean hasBlocking = blocking;
                 runOnUiThread(() -> {
                     setBusy(false);
-                    showBulkChangePreview("默认规则同步预览", message, previewWarnings, hasBlocking,
-                            "确认同步到已有应用", () -> {
+                    showBulkChangePreview("默认规则增量同步预览", message, previewWarnings, hasBlocking,
+                            "确认增量同步", () -> {
                                 setBusy(true);
                                 executor.execute(() -> {
                                     try {
                                         configStore.commit(finalState, finalWrites, null);
-                                        runOnUiThread(() -> { setBusy(false); toast("默认规则已同步到已有应用。"); });
+                                        runOnUiThread(() -> { setBusy(false); toast("默认规则增量同步完成。"); });
                                     } catch (Exception e) {
                                         runOnUiThread(() -> { setBusy(false); showError("同步失败", e); });
                                     }
@@ -1219,6 +1304,43 @@ public class MainActivity extends Activity {
                 runOnUiThread(() -> { setBusy(false); showError("生成同步预览失败", e); });
             }
         });
+    }
+
+    /**
+     * Incrementally merges the current default template into one app.
+     * Existing applied defaults and app-specific rules are retained. Defaults
+     * previously suppressed by a per-app deletion are re-enabled when they are
+     * still present in the current template. Rule identity is type + full path.
+     */
+    private SyncMergeResult mergeMissingDefaults(AppConfig app, List<RuleEntry> defaults) {
+        Set<String> effectiveBefore = ruleKeys(app.effective());
+        int added = 0;
+        int restored = 0;
+        for (RuleEntry defaultRule : normalizeRules(defaults)) {
+            boolean wasSuppressed = app.suppressedDefaults.contains(defaultRule.key());
+            boolean wasEffective = effectiveBefore.contains(defaultRule.key());
+
+            // Keep the app's historical default snapshot and append any new template entries.
+            addUnique(app.appliedDefaults, new RuleEntry(defaultRule.type, defaultRule.value, "默认规则"));
+            app.suppressedDefaults.remove(defaultRule.key());
+
+            if (!wasEffective) {
+                if (wasSuppressed) restored++;
+                else added++;
+                effectiveBefore.add(defaultRule.key());
+            }
+        }
+        dedupeRules(app.appliedDefaults);
+        return new SyncMergeResult(added, restored);
+    }
+
+    private static class SyncMergeResult {
+        final int added;
+        final int restored;
+        SyncMergeResult(int added, int restored) {
+            this.added = added;
+            this.restored = restored;
+        }
     }
 
     private void createManualBackup() {
@@ -1404,7 +1526,7 @@ public class MainActivity extends Activity {
     }
 
     private String configPreview(List<RuleEntry> rules) {
-        StringBuilder out = new StringBuilder("# Generated by TargetedHide Manager 2.3.0\n");
+        StringBuilder out = new StringBuilder("# Generated by TargetedHide Manager 2.4.0\n");
         for (RuleEntry r : normalizeRules(rules)) out.append(r.isWhite() ? "!" : "").append(r.value).append('\n');
         return out.toString();
     }
@@ -1910,7 +2032,7 @@ public class MainActivity extends Activity {
         }
 
         static String renderTargetList(Set<String> targets) throws Exception {
-            StringBuilder out = new StringBuilder("# Managed by TargetedHide Manager 2.3.0\n");
+            StringBuilder out = new StringBuilder("# Managed by TargetedHide Manager 2.4.0\n");
             List<String> sorted = new ArrayList<>(targets); Collections.sort(sorted);
             for (String pkg : sorted) {
                 if (!isSafeTargetName(pkg)) throw new Exception("target.txt 中包含不安全的应用标识，已中止写入：" + pkg);
@@ -1924,7 +2046,7 @@ public class MainActivity extends Activity {
         }
 
         String toConfig(List<RuleEntry> rules) {
-            StringBuilder out = new StringBuilder("# Generated by TargetedHide Manager 2.3.0. Do not edit while Manager is managing this app.\n");
+            StringBuilder out = new StringBuilder("# Generated by TargetedHide Manager 2.4.0. Do not edit while Manager is managing this app.\n");
             for (RuleEntry r : normalizeRules(rules)) out.append(r.isWhite() ? "!" : "").append(r.value).append('\n');
             return out.toString();
         }

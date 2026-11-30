@@ -1,4 +1,4 @@
-# TargetedHide Manager 2.3.0
+# TargetedHide Manager 2.4.0
 
 TargetedHide Manager 是一个独立的 Android 图形化配置工具，用于管理 [VisionR1/TargetedHide](https://github.com/VisionR1/TargetedHide) 的目标应用和文件隐藏规则。
 
@@ -6,13 +6,23 @@ TargetedHide Manager 是一个独立的 Android 图形化配置工具，用于�
 
 ## 关于页面
 
-设置 > 关于本软件中展示当前软件版本、作者 GitHub 页面、项目寄语、已测试的 Root 环境，以及适配的 TargetedHide 执行模块版本。
+设置 > 关于本软件中展示当前软件版本、作者 GitHub 页面、项目寄语、已测试的 Root 环境，以及适配的 TargetedHide 执行模块版本。作者信息下方提供项目仓库链接，方便直接查找源码和后续更新。
 
 - 作者：[@bitlocker-fuck-you](https://github.com/bitlocker-fuck-you)
-- 已测试环境：SukiSU（LKM/GKI）、Magisk 30.6
+- 项目仓库：[TargetedHideManager](https://github.com/bitlocker-fuck-you/TargetedHideManager)
+- 已测试环境：SukiSU LKM/GKI、Magisk 30.6
 - 适配执行模块：[TargetedHide v3](https://github.com/VisionR1/TargetedHide/releases/tag/v3)
 
 以上测试环境为作者实际测试记录，不代表对所有设备、内核或 Root 方案的兼容性保证。
+
+## 2.4.0 本次升级
+
+- **普通同步改为增量合并**：检查每个已管理应用的规则，只补充当前默认模板中缺少的规则；保留应用已有规则、应用专属规则和历史规则，不再用当前模板替换应用的默认快照。
+- **恢复单应用已删除的默认规则**：如果某条规则仍存在于当前默认模板、但此前在某个应用中被单独删除，普通同步会将它重新补回。同步按“规则类型 + 完整路径”去重。
+- **保留强制同步**：强制同步仍是完整覆盖模式，会清除应用专属修改和删除记录，使目标应用最终规则与当前默认模板一致。执行前仍逐应用预览。
+- **折叠式操作说明**：普通同步、强制同步和备份安全说明默认收起，点击圆圈感叹号即可展开。
+- **关于页面优化**：将标题调整为“寄语”，作者信息下方增加项目仓库链接；测试环境合并显示为 SukiSU LKM/GKI，并保留 Magisk 30.6 与 TargetedHide v3 适配说明。
+- **设置页布局调整**：关于入口上移，方便查找。
 
 ## 2.3.0 本次升级
 
@@ -97,11 +107,11 @@ TargetedHide Manager 是一个独立的 Android 图形化配置工具，用于�
 
 Manager 内部将规则分为：
 
-- **默认规则快照**：某个应用上次同步时复制的模板内容。
+- **默认规则快照**：某个应用通过新应用初始化或普通同步逐步纳入的默认规则集合；普通同步只追加当前模板中缺少的规则，不删除既有快照。
 - **应用专属规则**：只针对该应用额外添加的规则。
 - **已排除的默认规则**：用户在某个应用中移除默认规则时记录的抑制项。
 
-最终配置 = 默认规则快照（排除已抑制项） + 应用专属规则。普通同步会更新快照，但保留应用专属规则和用户对默认规则的单应用排除设置。**强制同步**则会清除应用专属规则和排除记录，并将每个目标应用的最终规则重置为当前默认模板；执行前会逐应用预览，确认后才写入。
+最终配置 = 默认规则快照（排除已抑制项） + 应用专属规则。**普通同步**会把当前模板中缺少的规则追加到应用默认快照，并重新启用仍存在于当前模板但曾被单应用删除的规则；已有默认规则、应用专属规则以及不在当前模板中的历史规则都不会被删除或覆盖。去重依据为规则类型与完整路径。**强制同步**则会清除应用专属规则和排除记录，并将每个目标应用的最终规则重置为当前默认模板；执行前会逐应用预览，确认后才写入。
 
 Manager 的内部数据库位于应用私有目录，不会直接暴露给 TargetedHide。模块执行时仍然读取 `target.txt` 和每应用的 `包名.txt`。
 
@@ -131,6 +141,33 @@ Manager 的内部数据库位于应用私有目录，不会直接暴露给 Targe
 - Android SDK Platform 35
 - Android Gradle Plugin 8.7.3
 - Gradle 8.9
+
+### Windows PowerShell
+
+在 Android Studio 的 SDK Manager 中安装 Android SDK Platform 35 和 Build Tools 35.0.0，确认 JDK 17 可用，然后在项目根目录运行：
+
+```powershell
+Set-ExecutionPolicy -Scope Process Bypass
+.\build.ps1
+```
+
+生成 APK：
+
+```text
+app/build/outputs/apk/debug/app-debug.apk
+```
+
+### 命令行
+
+```bash
+gradle :app:assembleDebug
+```
+
+### GitHub Actions
+
+把项目推送到 GitHub 的 `main` 或 `master` 分支，或者在 Actions 页面手动运行 `Build Debug APK`。构建成功后下载 Artifact：`targetedhide-manager-debug-apk`。
+
+**本交付环境没有 Android SDK / Android Gradle Plugin / Gradle 安装，因此本次交付的是完整源码项目，未声称已生成或验证 APK。**
 
 ## 许可
 

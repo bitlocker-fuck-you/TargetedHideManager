@@ -1,4 +1,4 @@
-# TargetedHide Manager 2.3 device test plan
+# TargetedHide Manager 2.4 device test plan
 
 Run these checks on a test app first. Do not start by targeting a critical system app.
 
@@ -55,8 +55,12 @@ Test visibility from the target app, then create `004` and confirm it is hidden 
 - Save a default black rule and a default white rule.
 - Add a new test app to target list and confirm the generated app-specific file contains the defaults.
 - Edit the template but do not sync; confirm an existing app's file does not change.
-- Run default sync; confirm a per-app preview appears and only confirmation writes the new combined rules.
-- Confirm app-specific custom rules remain present after sync.
+- Remove a default rule from one test app while keeping that rule in the current default template; add a separate app-specific rule.
+- Run ordinary sync; confirm the removed default rule is restored, the app-specific rule remains, and no existing rule is removed.
+- Add a new default rule, run ordinary sync twice, and confirm it appears once (no duplicate entries).
+- Confirm de-duplication uses rule type plus full path: same-path opposite-type entries remain distinct and are surfaced by conflict analysis.
+- Confirm the per-app preview appears and only confirmation writes the merged configuration.
+- Run Force Sync separately and confirm it still replaces the app's complete rule set with the current default template.
 
 ## 6. Refresh and app categories
 
@@ -112,10 +116,31 @@ Test visibility from the target app, then create `004` and confirm it is hidden 
 
 - Create a default template containing at least two rules and sync it to two test apps using normal sync.
 - In one app, remove a default rule and add an app-specific rule. In another app, remove a different default rule.
-- Run ordinary sync and confirm the app-specific additions and suppressions remain intact, preserving the existing behavior.
+- Run ordinary sync and confirm any removed rule still present in the current template is restored while app-specific additions remain intact.
 - Run Force Sync and confirm the first warning explains that app-specific changes will be overwritten. Cancel once and verify no configuration changed.
 - Run Force Sync again, inspect each app's preview, and confirm the removed default rules are shown as restored while app-specific rules are shown as removed.
 - Confirm final preview for every target app matches the current default template exactly.
 - Confirm a blocking `!`-precedence conflict in the default template prevents forced sync.
 - Confirm the confirmed force sync uses the existing backup setting, writes and verifies each package file, and can roll back on a simulated write failure.
 - Repeat with an empty default template on test apps only; verify the preview clearly warns that the force sync will clear target-app rules.
+
+
+## 13. Default-rule incremental sync and About UI (2.4)
+
+- Open Settings and confirm the About entry appears above Backup & Restore.
+- Open About; confirm the heading is “寄语”, the author link remains, and one additional clickable project-repository line opens the TargetedHideManager repository.
+- Confirm tested Root environments show “SukiSU LKM/GKI” and “Magisk 30.6”, and the TargetedHide v3 link remains available.
+- Confirm ordinary-sync and force-sync hints are initially collapsed and expand independently from their circular exclamation icons.
+- Confirm Backup & Restore has a collapsed safety note at the section heading; opening it shows the existing automatic-backup caveats without occupying space while closed.
+- For ordinary sync, confirm it adds missing defaults and restores current-template defaults previously removed per app, while preserving app-specific rules and any old rules not in the current template.
+- Repeat ordinary sync and confirm no duplicate rules are added.
+- For force sync, confirm the complete replacement behavior and the existing warning/preview/transaction flow are unchanged.
+
+
+## 14. About links, SukiSU label and Settings hints (2.4)
+
+- In Settings, verify About is positioned above Backup & Restore.
+- In About > Author, verify the existing author link and button remain unchanged, with exactly one additional “项目地址：TargetedHideManager” text link beneath the author link.
+- Tap the project link and verify it opens `https://github.com/bitlocker-fuck-you/TargetedHideManager`.
+- Verify the Root environment list shows one combined “SukiSU LKM/GKI” row and a separate “Magisk 30.6” row.
+- Verify the ordinary-sync hint, force-sync hint, and backup safety note are collapsed initially, and each expands/collapses independently from its circular exclamation icon.
