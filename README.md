@@ -132,33 +132,6 @@ Manager 的内部数据库位于应用私有目录，不会直接暴露给 Targe
 - Android Gradle Plugin 8.7.3
 - Gradle 8.9
 
-### Windows PowerShell
-
-在 Android Studio 的 SDK Manager 中安装 Android SDK Platform 35 和 Build Tools 35.0.0，确认 JDK 17 可用，然后在项目根目录运行：
-
-```powershell
-Set-ExecutionPolicy -Scope Process Bypass
-.\build.ps1
-```
-
-生成 APK：
-
-```text
-app/build/outputs/apk/debug/app-debug.apk
-```
-
-### 命令行
-
-```bash
-gradle :app:assembleDebug
-```
-
-### GitHub Actions
-
-把项目推送到 GitHub 的 `main` 或 `master` 分支，或者在 Actions 页面手动运行 `Build Debug APK`。构建成功后下载 Artifact：`targetedhide-manager-debug-apk`。
-
-**本交付环境没有 Android SDK / Android Gradle Plugin / Gradle 安装，因此本次交付的是完整源码项目，未声称已生成或验证 APK。**
-
 ## 许可
 
 Manager 自身代码按 MIT License 发布。TargetedHide 是独立上游项目，版权和许可仍归其作者所有；本项目不包含 TargetedHide 的模块二进制或源码。
