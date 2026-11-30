@@ -1,3 +1,12 @@
+## 2.3.0
+
+- Added a Settings > About page showing the app version, author GitHub profile, project dedication, tested Root environments (SukiSU GKI and Magisk 30.6), and the supported TargetedHide v3 release link.
+- Added a separate **Force Sync Default Rules** action while preserving the original non-destructive sync.
+- Force sync replaces each managed target app’s effective rules with an exact copy of the current Manager default template.
+- Force sync clears per-app custom rules and per-app suppressions, restoring defaults that were previously removed for an individual app.
+- Added an explicit warning step and a per-app preview showing overwritten custom rules, restored default rules, rule differences, final TargetedHide config, and conflict checks before writing.
+- Force sync remains protected by the existing configuration transaction, backup setting, read-back verification, and rollback path.
+
 ## 2.2.0
 
 - Added an independent vertical scroll area to Settings > Default Rule Template. Large default-rule lists can be browsed and edited without expanding the whole dialog.

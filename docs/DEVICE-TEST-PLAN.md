@@ -1,4 +1,4 @@
-# TargetedHide Manager 2.2 device test plan
+# TargetedHide Manager 2.3 device test plan
 
 Run these checks on a test app first. Do not start by targeting a critical system app.
 
@@ -106,3 +106,16 @@ Test visibility from the target app, then create `004` and confirm it is hidden 
 - Scroll to older and newer entries; confirm every rule remains present and can be removed.
 - Add rules after scrolling and confirm the count and preview include the complete list.
 - Repeat on a smaller-height phone display and confirm the dialog actions and fixed rule-entry buttons remain accessible.
+
+
+## 12. Forced default-rule sync (2.3)
+
+- Create a default template containing at least two rules and sync it to two test apps using normal sync.
+- In one app, remove a default rule and add an app-specific rule. In another app, remove a different default rule.
+- Run ordinary sync and confirm the app-specific additions and suppressions remain intact, preserving the existing behavior.
+- Run Force Sync and confirm the first warning explains that app-specific changes will be overwritten. Cancel once and verify no configuration changed.
+- Run Force Sync again, inspect each app's preview, and confirm the removed default rules are shown as restored while app-specific rules are shown as removed.
+- Confirm final preview for every target app matches the current default template exactly.
+- Confirm a blocking `!`-precedence conflict in the default template prevents forced sync.
+- Confirm the confirmed force sync uses the existing backup setting, writes and verifies each package file, and can roll back on a simulated write failure.
+- Repeat with an empty default template on test apps only; verify the preview clearly warns that the force sync will clear target-app rules.
