@@ -9,7 +9,7 @@ TargetedHide Manager 是一个独立的 Android 图形化配置工具，用于�
 设置 > 关于本软件中展示当前软件版本、作者 GitHub 页面、项目寄语、已测试的 Root 环境，以及适配的 TargetedHide 执行模块版本。
 
 - 作者：[@bitlocker-fuck-you](https://github.com/bitlocker-fuck-you)
-- 已测试环境：SukiSU（GKI）、Magisk 30.6
+- 已测试环境：SukiSU（LKM/GKI）、Magisk 30.6
 - 适配执行模块：[TargetedHide v3](https://github.com/VisionR1/TargetedHide/releases/tag/v3)
 
 以上测试环境为作者实际测试记录，不代表对所有设备、内核或 Root 方案的兼容性保证。
